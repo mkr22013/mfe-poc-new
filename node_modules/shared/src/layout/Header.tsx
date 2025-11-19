@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link } from 'react-router-dom';
+import { performLogout, listenForLogout } from '../auth/logoutManager';
 
 interface HeaderProps {
   showNavigation?: boolean;
@@ -8,6 +9,20 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0();
+
+  // Listen for logout events from other MFEs or tabs
+  useEffect(() => {
+    const cleanup = listenForLogout(() => {
+      // Force reload to clear state after receiving logout event
+      window.location.href = window.location.origin;
+    });
+
+    return cleanup;
+  }, []);
+
+  const handleLogout = async () => {
+    await performLogout(logout, window.location.origin);
+  };
 
   return (
     <header
@@ -44,14 +59,7 @@ export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
           <>
             <span>👤 {user.email || user.name}</span>
             <button
-              onClick={() => {
-                logout({ 
-                  logoutParams: { 
-                    returnTo: window.location.origin,
-                    federated: true 
-                  }
-                });
-              }}
+              onClick={handleLogout}
               style={{
                 background: 'white',
                 color: '#5865F2',

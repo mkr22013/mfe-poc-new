@@ -6,10 +6,12 @@
     "host",
     "benefits-mfe",
     "claims-mfe",
+    "auth-server",
     "shared"
   ],
   "scripts": {
     "install:all": "npm install",
+    "dev:auth-server": "npm run dev --prefix auth-server",
     "dev:host": "npm run dev --prefix host",
     "dev:benefits": "npm run dev --prefix benefits-mfe",
     "dev:claims": "npm run dev --prefix claims-mfe",

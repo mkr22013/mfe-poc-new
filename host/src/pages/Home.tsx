@@ -1,9 +1,29 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link } from 'react-router-dom';
+import { listenForLogout } from '../../../shared/src/auth/logoutManager';
 
 const Home: React.FC = () => {
   const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0();
+  const hasSetupListener = useRef(false);
+
+  // Listen for logout events from embedded MFEs (same window only)
+  useEffect(() => {
+    // Only setup once
+    if (hasSetupListener.current) return;
+    
+    const cleanup = listenForLogout(() => {
+      // Force reload to clear state after receiving logout event
+      window.location.href = window.location.origin;
+    });
+
+    hasSetupListener.current = true;
+
+    return () => {
+      hasSetupListener.current = false;
+      cleanup();
+    };
+  }, []);
 
   if (isLoading) {
     return <div style={{ padding: '2rem', textAlign: 'center' }}><h2>Loading...</h2></div>;
@@ -61,6 +81,7 @@ const Home: React.FC = () => {
               <li>✅ No tokens passed between apps (security best practice)</li>
               <li>✅ Each MFE works standalone AND embedded</li>
               <li>✅ Independent build and deployment per MFE</li>
+              <li>✅ Single logout clears all MFE sessions (SSO)</li>
             </ul>
           </div>
         </>
