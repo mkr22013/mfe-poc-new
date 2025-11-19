@@ -1,4 +1,4 @@
-import { mount } from './__federation_expose_Mount-Bvc-sKIN.js';
+import { mount } from './__federation_expose_Mount-BuC9bopT.js';
 
 const root = document.getElementById("root");
 if (root) {

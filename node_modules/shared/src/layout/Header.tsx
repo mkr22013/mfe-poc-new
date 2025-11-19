@@ -2,7 +2,11 @@ import React from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link } from 'react-router-dom';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  showNavigation?: boolean;
+}
+
+export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0();
 
   return (
@@ -17,15 +21,20 @@ export const Header: React.FC = () => {
       }}
     >
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-        <h1 style={{ margin: 0, fontSize: '1.5rem' }}>🏠 MFE POC</h1>
-        <nav style={{ display: 'flex', gap: '1rem' }}>
-          <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
-            Home
-          </Link>
-          <Link to="/benefits" style={{ color: 'white', textDecoration: 'none' }}>
-            Benefits
-          </Link>
-        </nav>
+        <h1 style={{ margin: 0, fontSize: '1.5rem' }}>🏠 MFE App Authentication with Auth0</h1>
+        {showNavigation && (
+          <nav style={{ display: 'flex', gap: '1rem' }}>
+            <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
+              Home
+            </Link>
+            <Link to="/benefits" style={{ color: 'white', textDecoration: 'none' }}>
+              Benefits
+            </Link>
+            <Link to="/claims" style={{ color: 'white', textDecoration: 'none' }}>
+              Claims
+            </Link>
+          </nav>
+        )}
       </div>
 
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
@@ -35,7 +44,14 @@ export const Header: React.FC = () => {
           <>
             <span>👤 {user.email || user.name}</span>
             <button
-              onClick={() => logout({ logoutParams: { returnTo: window.location.origin } })}
+              onClick={() => {
+                logout({ 
+                  logoutParams: { 
+                    returnTo: window.location.origin,
+                    federated: true 
+                  }
+                });
+              }}
               style={{
                 background: 'white',
                 color: '#5865F2',

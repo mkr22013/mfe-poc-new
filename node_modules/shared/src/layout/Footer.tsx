@@ -11,7 +11,7 @@ export const Footer: React.FC = () => {
       }}
     >
       <p style={{ margin: 0 }}>
-        © 2025 MFE POC - Vite Module Federation + Auth0 + React 18
+        © 2025 MFE App Authentication with Auth0 
       </p>
     </footer>
   );

@@ -57,7 +57,7 @@ const {useAuth0: useAuth0$2} = await importShared('@auth0/auth0-react');
 
 const {Link} = await importShared('react-router-dom');
 
-const Header = () => {
+const Header = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0$2();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "header",
@@ -72,10 +72,11 @@ const Header = () => {
       },
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: "2rem", alignItems: "center" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE POC" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE App Authentication with Auth0" }),
+          showNavigation && /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", style: { color: "white", textDecoration: "none" }, children: "Home" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/benefits", style: { color: "white", textDecoration: "none" }, children: "Benefits" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/benefits", style: { color: "white", textDecoration: "none" }, children: "Benefits" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/claims", style: { color: "white", textDecoration: "none" }, children: "Claims" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: "1rem", alignItems: "center" }, children: isLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Loading..." }) : isAuthenticated && user ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -86,7 +87,14 @@ const Header = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
             {
-              onClick: () => logout({ logoutParams: { returnTo: window.location.origin } }),
+              onClick: () => {
+                logout({
+                  logoutParams: {
+                    returnTo: window.location.origin,
+                    federated: true
+                  }
+                });
+              },
               style: {
                 background: "white",
                 color: "#5865F2",
@@ -128,31 +136,45 @@ const Footer = () => {
         padding: "1rem 2rem",
         textAlign: "center"
       },
-      children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0 }, children: "© 2025 MFE POC - Vite Module Federation + Auth0 + React 18" })
+      children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0 }, children: "© 2025 MFE App Authentication with Auth0" })
     }
   );
 };
 
-const ShellLayout = ({ children, showChrome = true }) => {
+const ShellLayout = ({ children, showChrome = true, showNavigation = false }) => {
   if (!showChrome) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexDirection: "column", minHeight: "100vh" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Header, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Header, { showNavigation }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("main", { style: { flex: 1, padding: "2rem" }, children }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Footer, {})
   ] });
 };
 
-const mockBenefits = [
-  { id: 1, name: "Health Insurance", type: "health", amount: "$500/mo" },
-  { id: 2, name: "Dental Coverage", type: "dental", amount: "$100/mo" },
-  { id: 3, name: "401k Match", type: "retirement", amount: "5%" },
-  { id: 4, name: "Life Insurance", type: "insurance", amount: "$50k" },
-  { id: 5, name: "Vision Care", type: "vision", amount: "$50/mo" }
+const mockClaims = [
+  { id: 1, name: "Medical Claim #1234", type: "medical", status: "Approved", amount: "$1,250" },
+  { id: 2, name: "Dental Claim #1235", type: "dental", status: "Pending", amount: "$350" },
+  { id: 3, name: "Vision Claim #1236", type: "vision", status: "Approved", amount: "$150" },
+  { id: 4, name: "Prescription Claim #1237", type: "pharmacy", status: "Denied", amount: "$85" },
+  { id: 5, name: "Medical Claim #1238", type: "medical", status: "Processing", amount: "$2,100" }
 ];
-const BenefitsFilter = ({ selectedType, onTypeChange }) => {
-  const filteredBenefits = selectedType === "all" ? mockBenefits : mockBenefits.filter((b) => b.type === selectedType);
+const ClaimsFilter = ({ selectedType, onTypeChange }) => {
+  const filteredClaims = selectedType === "all" ? mockClaims : mockClaims.filter((c) => c.type === selectedType);
+  const getStatusColor = (status) => {
+    switch (status.toLowerCase()) {
+      case "approved":
+        return "#28a745";
+      case "pending":
+        return "#ffc107";
+      case "processing":
+        return "#17a2b8";
+      case "denied":
+        return "#dc3545";
+      default:
+        return "#666";
+    }
+  };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginBottom: "1rem" }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("label", { style: { marginRight: "1rem", fontWeight: "bold" }, children: "Filter by type:" }),
@@ -168,17 +190,16 @@ const BenefitsFilter = ({ selectedType, onTypeChange }) => {
             border: "1px solid #ccc"
           },
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "all", children: "All Benefits" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "health", children: "Health" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "all", children: "All Claims" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "medical", children: "Medical" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "dental", children: "Dental" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "vision", children: "Vision" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "retirement", children: "Retirement" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "insurance", children: "Insurance" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "pharmacy", children: "Pharmacy" })
           ]
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))" }, children: filteredBenefits.map((benefit) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))" }, children: filteredClaims.map((claim) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
         style: {
@@ -188,38 +209,58 @@ const BenefitsFilter = ({ selectedType, onTypeChange }) => {
           background: "white"
         },
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { style: { margin: "0 0 0.5rem 0" }, children: benefit.name }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { margin: 0, color: "#666" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { style: { margin: "0 0 0.5rem 0" }, children: claim.name }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { margin: "0.25rem 0", color: "#666" }, children: [
             "Type: ",
-            benefit.type
+            claim.type
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0, fontWeight: "bold", color: "#5865F2" }, children: benefit.amount })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { margin: "0.25rem 0", color: getStatusColor(claim.status), fontWeight: "bold" }, children: [
+            "Status: ",
+            claim.status
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: "0.25rem 0", fontWeight: "bold", color: "#5865F2" }, children: claim.amount })
         ]
       },
-      benefit.id
+      claim.id
     )) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { marginTop: "1rem", color: "#666" }, children: [
       "Showing ",
-      filteredBenefits.length,
+      filteredClaims.length,
       " of ",
-      mockBenefits.length,
-      " benefits"
+      mockClaims.length,
+      " claims"
     ] })
   ] });
 };
 
-const {useState} = await importShared('react');
+const {useState,useEffect: useEffect$1} = await importShared('react');
 
 const {useAuth0: useAuth0$1} = await importShared('@auth0/auth0-react');
-const BenefitsPage = () => {
-  const { isAuthenticated, isLoading, loginWithRedirect, user } = useAuth0$1();
-  const [benefitType, setBenefitType] = useState("all");
-  if (isLoading) {
+const ClaimsPage = () => {
+  const { isAuthenticated, isLoading, loginWithRedirect, user, getAccessTokenSilently } = useAuth0$1();
+  const [claimType, setClaimType] = useState("all");
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  useEffect$1(() => {
+    const checkAuth = async () => {
+      if (isLoading) return;
+      if (!isAuthenticated) {
+        try {
+          await getAccessTokenSilently();
+          console.log("[ClaimsPage] Silent auth successful");
+        } catch (error) {
+          console.log("[ClaimsPage] Silent auth failed, user needs to login:", error);
+        }
+      }
+      setCheckingAuth(false);
+    };
+    checkAuth();
+  }, [isLoading, isAuthenticated, getAccessTokenSilently]);
+  if (isLoading || checkingAuth) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { padding: "2rem", textAlign: "center" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Loading..." }) });
   }
   if (!isAuthenticated) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { padding: "2rem", textAlign: "center" }, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Please login to view benefits" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Please login to view claims" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "button",
         {
@@ -239,15 +280,15 @@ const BenefitsPage = () => {
     ] });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { maxWidth: "1000px", margin: "0 auto" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: "Benefits Dashboard 📋" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: "Claims Dashboard 📋" }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { fontSize: "1.1rem", color: "#666" }, children: [
       "Welcome, ",
       /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: user?.email || user?.name }),
       "!"
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { marginTop: "2rem" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(BenefitsFilter, { selectedType: benefitType, onTypeChange: setBenefitType }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { marginTop: "2rem" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(ClaimsFilter, { selectedType: claimType, onTypeChange: setClaimType }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginTop: "2rem", padding: "1rem", background: "#f9f9f9", borderRadius: "8px" }, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "🎉 Benefits MFE is working!" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "🎉 Claims MFE is working!" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Authenticated with Auth0 independently" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Sharing React instance with host (no hook errors)" }),
@@ -284,7 +325,7 @@ const CallbackPage = () => {
 const {Routes,Route} = await importShared('react-router-dom');
 const App = ({ showChrome = false }) => {
   return /* @__PURE__ */ jsxRuntimeExports.jsx(ShellLayout, { showChrome, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(BenefitsPage, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ClaimsPage, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/callback", element: /* @__PURE__ */ jsxRuntimeExports.jsx(CallbackPage, {}) })
   ] }) });
 };
@@ -292,17 +333,17 @@ const App = ({ showChrome = false }) => {
 const {BrowserRouter} = await importShared('react-router-dom');
 function mount(container, options = {}) {
   const { initialPath = "/", showChrome = false, embedded = false } = options;
-  console.log("[benefits-mfe] Mounting with options:", { initialPath, showChrome, embedded });
+  console.log("[claims-mfe] Mounting with options:", { initialPath, showChrome, embedded });
   const domain = "dev-premera.us.auth0.com";
   const clientId = "CUHUgdd8Dzz2rFX17fqbysaaVMMFAEKB";
   const audience = "https://dev-premera.us.auth0.com/api/v2/";
-  const redirectUri = "http://localhost:3001/callback";
+  const redirectUri = "http://localhost:3002/callback";
   let root = container.__mfe_root;
   if (!root) {
     root = createRoot(container);
     container.__mfe_root = root;
   }
-  const appContent = /* @__PURE__ */ jsxRuntimeExports.jsx(BrowserRouter, { basename: embedded ? "/benefits" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, { showChrome, initialPath }) });
+  const appContent = /* @__PURE__ */ jsxRuntimeExports.jsx(BrowserRouter, { basename: embedded ? "/claims" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, { showChrome, initialPath }) });
   const finalContent = /* @__PURE__ */ jsxRuntimeExports.jsx(
     AuthProvider,
     {
@@ -317,22 +358,22 @@ function mount(container, options = {}) {
   );
   try {
     root.render(finalContent);
-    console.log("[benefits-mfe] Mounted successfully");
+    console.log("[claims-mfe] Mounted successfully");
   } catch (err) {
-    console.error("[benefits-mfe] Mount failed:", err);
+    console.error("[claims-mfe] Mount failed:", err);
   }
   return () => {
     try {
       root.unmount();
       delete container.__mfe_root;
-      console.log("[benefits-mfe] Unmounted");
+      console.log("[claims-mfe] Unmounted");
     } catch (e) {
-      console.warn("[benefits-mfe] Unmount failed:", e);
+      console.warn("[claims-mfe] Unmount failed:", e);
     }
   };
 }
 function unmount() {
-  console.log("[benefits-mfe] Unmount called");
+  console.log("[claims-mfe] Unmount called");
 }
 const mfeEntry = { mount, unmount };
 

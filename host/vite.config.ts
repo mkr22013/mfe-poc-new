@@ -9,6 +9,7 @@ export default defineConfig({
       name: 'host',
       remotes: {
         benefitsMfe: 'http://localhost:3001/assets/remoteEntry.js',
+        claimsMfe: 'http://localhost:3002/assets/remoteEntry.js',
       },
       shared: {
         // 'react': {

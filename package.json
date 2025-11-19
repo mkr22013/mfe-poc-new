@@ -5,16 +5,20 @@
   "workspaces": [
     "host",
     "benefits-mfe",
+    "claims-mfe",
     "shared"
   ],
   "scripts": {
     "install:all": "npm install",
     "dev:host": "npm run dev --prefix host",
     "dev:benefits": "npm run dev --prefix benefits-mfe",
+    "dev:claims": "npm run dev --prefix claims-mfe",
     "build:host": "npm run build --prefix host",
     "build:benefits": "npm run build --prefix benefits-mfe",
+    "build:claims": "npm run build --prefix claims-mfe",
     "preview:host": "npm run preview --prefix host",
-    "preview:benefits": "npm run preview --prefix benefits-mfe"
+    "preview:benefits": "npm run preview --prefix benefits-mfe",
+    "preview:claims": "npm run preview --prefix claims-mfe"
   },
   "dependencies": {
     "@auth0/auth0-react": "^2.2.4",

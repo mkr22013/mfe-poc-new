@@ -492,7 +492,7 @@ var m = reactDomExports;
   m.hydrateRoot;
 }
 
-const {Auth0Provider:Auth0ProviderBase,useAuth0: useAuth0$4} = await importShared('@auth0/auth0-react');
+const {Auth0Provider:Auth0ProviderBase,useAuth0: useAuth0$5} = await importShared('@auth0/auth0-react');
 
 const AuthProvider = ({
   config,
@@ -514,12 +514,12 @@ const AuthProvider = ({
   );
 };
 
-const {useAuth0: useAuth0$3} = await importShared('@auth0/auth0-react');
+const {useAuth0: useAuth0$4} = await importShared('@auth0/auth0-react');
 
 const {Link: Link$1} = await importShared('react-router-dom');
 
-const Header = () => {
-  const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0$3();
+const Header = ({ showNavigation = false }) => {
+  const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0$4();
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "header",
     {
@@ -533,10 +533,11 @@ const Header = () => {
       },
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: "2rem", alignItems: "center" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE POC" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE App Authentication with Auth0" }),
+          showNavigation && /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Link$1, { to: "/", style: { color: "white", textDecoration: "none" }, children: "Home" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link$1, { to: "/benefits", style: { color: "white", textDecoration: "none" }, children: "Benefits" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link$1, { to: "/benefits", style: { color: "white", textDecoration: "none" }, children: "Benefits" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link$1, { to: "/claims", style: { color: "white", textDecoration: "none" }, children: "Claims" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: "1rem", alignItems: "center" }, children: isLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Loading..." }) : isAuthenticated && user ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -547,7 +548,14 @@ const Header = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
             {
-              onClick: () => logout({ logoutParams: { returnTo: window.location.origin } }),
+              onClick: () => {
+                logout({
+                  logoutParams: {
+                    returnTo: window.location.origin,
+                    federated: true
+                  }
+                });
+              },
               style: {
                 background: "white",
                 color: "#5865F2",
@@ -589,33 +597,33 @@ const Footer = () => {
         padding: "1rem 2rem",
         textAlign: "center"
       },
-      children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0 }, children: "© 2025 MFE POC - Vite Module Federation + Auth0 + React 18" })
+      children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0 }, children: "© 2025 MFE App Authentication with Auth0" })
     }
   );
 };
 
-const ShellLayout = ({ children, showChrome = true }) => {
+const ShellLayout = ({ children, showChrome = true, showNavigation = false }) => {
   if (!showChrome) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexDirection: "column", minHeight: "100vh" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Header, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Header, { showNavigation }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("main", { style: { flex: 1, padding: "2rem" }, children }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Footer, {})
   ] });
 };
 
-const {useAuth0: useAuth0$2} = await importShared('@auth0/auth0-react');
+const {useAuth0: useAuth0$3} = await importShared('@auth0/auth0-react');
 
 const {Link} = await importShared('react-router-dom');
 
 const Home = () => {
-  const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0$2();
+  const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0$3();
   if (isLoading) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { padding: "2rem", textAlign: "center" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Loading..." }) });
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { maxWidth: "800px", margin: "0 auto" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: "Welcome to MFE POC 🎉" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { children: "Welcome to MFE App Authentication with Auth0 🎉" }),
     isAuthenticated && user ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { fontSize: "1.2rem" }, children: [
         "Hello, ",
@@ -624,30 +632,48 @@ const Home = () => {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginTop: "2rem" }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Available Micro-Frontends:" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: "1rem", marginTop: "1rem" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Link,
-          {
-            to: "/benefits",
-            style: {
-              display: "inline-block",
-              padding: "1rem 2rem",
-              background: "#5865F2",
-              color: "white",
-              textDecoration: "none",
-              borderRadius: "8px",
-              fontWeight: "bold"
-            },
-            children: "📋 Benefits MFE"
-          }
-        ) })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: "1rem", marginTop: "1rem" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Link,
+            {
+              to: "/benefits",
+              style: {
+                display: "inline-block",
+                padding: "1rem 2rem",
+                background: "#5865F2",
+                color: "white",
+                textDecoration: "none",
+                borderRadius: "8px",
+                fontWeight: "bold"
+              },
+              children: "📋 Benefits MFE"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Link,
+            {
+              to: "/claims",
+              style: {
+                display: "inline-block",
+                padding: "1rem 2rem",
+                background: "#5865F2",
+                color: "white",
+                textDecoration: "none",
+                borderRadius: "8px",
+                fontWeight: "bold"
+              },
+              children: "📄 Claims MFE"
+            }
+          )
+        ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginTop: "3rem", padding: "1rem", background: "#f0f0f0", borderRadius: "8px" }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "Architecture Highlights:" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("ul", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Host and Benefits MFE share a single React instance" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Host, Benefits, and Claims MFEs share a single React instance" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Each MFE authenticates independently with Auth0" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ No tokens passed between apps (security best practice)" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Benefits MFE works standalone AND embedded" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Each MFE works standalone AND embedded" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: "✅ Independent build and deployment per MFE" })
         ] })
       ] })
@@ -675,12 +701,24 @@ const Home = () => {
 };
 
 const remotesMap = {
-'benefitsMfe':{url:'http://localhost:3001/assets/remoteEntry.js',format:'esm',from:'vite'}
+'benefitsMfe':{url:'http://localhost:3001/assets/remoteEntry.js',format:'esm',from:'vite'},
+  'claimsMfe':{url:'http://localhost:3002/assets/remoteEntry.js',format:'esm',from:'vite'}
 };
                 const currentImports = {};
+                const loadJS = async (url, fn) => {
+                    const resolvedUrl = typeof url === 'function' ? await url() : url;
+                    const script = document.createElement('script');
+                    script.type = 'text/javascript';
+                    script.onload = fn;
+                    script.src = resolvedUrl;
+                    document.getElementsByTagName('head')[0].appendChild(script);
+                };
 
                 function get(name, remoteFrom) {
                     return __federation_import(name).then(module => () => {
+                        if (remoteFrom === 'webpack') {
+                            return Object.prototype.toString.call(module).indexOf('Module') > -1 && module.default ? module.default : module
+                        }
                         return module
                     })
                 }
@@ -697,7 +735,7 @@ const remotesMap = {
 
                 const wrapShareModule = remoteFrom => {
                   return merge({
-                    'react-router-dom':{'6.30.2':{get:()=>get(new URL('__federation_shared_react-router-dom-DwhFmbJv.js', import.meta.url).href), loaded:1}},'@auth0/auth0-react':{'2.9.0':{get:()=>get(new URL('__federation_shared_@auth0/auth0-react-DWppJAvE.js', import.meta.url).href), loaded:1}}
+                    'react-router-dom':{'6.30.2':{get:()=>get(new URL('__federation_shared_react-router-dom-DwhFmbJv.js', import.meta.url).href, remoteFrom), loaded:1}},'@auth0/auth0-react':{'2.9.0':{get:()=>get(new URL('__federation_shared_@auth0/auth0-react-DWppJAvE.js', import.meta.url).href, remoteFrom), loaded:1}}
                   }, (globalThis.__federation_shared__ || {})['default'] || {});
                 };
 
@@ -709,14 +747,27 @@ const remotesMap = {
                 async function __federation_method_ensure(remoteId) {
                     const remote = remotesMap[remoteId];
                     if (!remote.inited) {
-                        if (['esm', 'systemjs'].includes(remote.format)) {
+                        if ('var' === remote.format) {
+                            // loading js with script tag
+                            return new Promise(resolve => {
+                                const callback = () => {
+                                    if (!remote.inited) {
+                                        remote.lib = window[remoteId];
+                                        remote.lib.init(wrapShareModule(remote.from));
+                                        remote.inited = true;
+                                    }
+                                    resolve(remote.lib);
+                                };
+                                return loadJS(remote.url, callback);
+                            });
+                        } else if (['esm', 'systemjs'].includes(remote.format)) {
                             // loading js with import(...)
                             return new Promise((resolve, reject) => {
-                                const getUrl = () => Promise.resolve(remote.url);
+                                const getUrl = typeof remote.url === 'function' ? remote.url : () => Promise.resolve(remote.url);
                                 getUrl().then(url => {
                                     import(/* @vite-ignore */ url).then(lib => {
                                         if (!remote.inited) {
-                                            const shareScope = wrapShareModule();
+                                            const shareScope = wrapShareModule(remote.from);
                                             lib.init(shareScope);
                                             remote.lib = lib;
                                             remote.lib.init(shareScope);
@@ -746,14 +797,14 @@ const remotesMap = {
                     return __federation_method_ensure(remoteName).then((remote) => remote.get(componentName).then(factory => factory()));
                 }
 
-const {useAuth0: useAuth0$1} = await importShared('@auth0/auth0-react');
+const {useAuth0: useAuth0$2} = await importShared('@auth0/auth0-react');
 
-const {useLocation} = await importShared('react-router-dom');
+const {useLocation: useLocation$1} = await importShared('react-router-dom');
 
 const BenefitsHost = () => {
   const containerRef = reactExports.useRef(null);
-  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0$1();
-  const location = useLocation();
+  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0$2();
+  const location = useLocation$1();
   reactExports.useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) {
@@ -809,6 +860,69 @@ const BenefitsHost = () => {
   return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "remote-container", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: containerRef, id: "benefits-mfe-container" }) });
 };
 
+const {useAuth0: useAuth0$1} = await importShared('@auth0/auth0-react');
+
+const {useLocation} = await importShared('react-router-dom');
+
+const ClaimsHost = () => {
+  const containerRef = reactExports.useRef(null);
+  const { isAuthenticated, isLoading, loginWithRedirect } = useAuth0$1();
+  const location = useLocation();
+  reactExports.useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      loginWithRedirect();
+      return;
+    }
+    console.log("We Are authenticated, loading claims MFE...");
+    let unmountFn = null;
+    (async () => {
+      try {
+        console.log("[host] Loading Claims MFE...");
+        console.log("[host] Container element:", containerRef.current);
+        const mod = await __federation_method_getRemote("claimsMfe" , "./mount").then(module=>__federation_method_wrapDefault(module, true));
+        console.log("[host] Module loaded:", mod);
+        console.log("[host] Mount function exists?", typeof mod.mount);
+        if (containerRef.current && mod.mount) {
+          const currentPath = location.pathname.replace("/claims", "") || "/";
+          console.log("[host] Calling mount with path:", currentPath);
+          unmountFn = mod.mount(containerRef.current, {
+            initialPath: currentPath,
+            showChrome: false,
+            // Hide remote's header/footer
+            embedded: true
+          });
+          console.log("[host] Claims MFE mounted successfully");
+          console.log("[host] Container innerHTML:", containerRef.current.innerHTML.substring(0, 200));
+        } else {
+          console.error("[host] Mount failed - container or mount missing", {
+            hasContainer: !!containerRef.current,
+            hasMount: !!mod.mount
+          });
+        }
+      } catch (err) {
+        console.error("[host] Failed to load Claims MFE:", err);
+        if (containerRef.current) {
+          containerRef.current.innerHTML = '<div style="padding:2rem;color:red;">Failed to load Claims MFE.</div>';
+        }
+      }
+    })();
+    return () => {
+      if (unmountFn) {
+        try {
+          unmountFn();
+        } catch (e) {
+          console.warn("[host] Unmount error:", e);
+        }
+      }
+    };
+  }, [isAuthenticated, isLoading, loginWithRedirect, location.pathname]);
+  if (isLoading) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { padding: "2rem", textAlign: "center" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Loading..." }) });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "remote-container", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: containerRef, id: "claims-mfe-container" }) });
+};
+
 const {useAuth0} = await importShared('@auth0/auth0-react');
 
 const {useNavigate} = await importShared('react-router-dom');
@@ -834,9 +948,10 @@ const CallbackPage = () => {
 
 const {Routes,Route} = await importShared('react-router-dom');
 const App = () => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(ShellLayout, { showChrome: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(ShellLayout, { showChrome: true, showNavigation: true, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Home, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/benefits", element: /* @__PURE__ */ jsxRuntimeExports.jsx(BenefitsHost, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/claims", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ClaimsHost, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/callback", element: /* @__PURE__ */ jsxRuntimeExports.jsx(CallbackPage, {}) })
   ] }) });
 };

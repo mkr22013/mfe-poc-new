@@ -11,7 +11,7 @@ const Home: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h1>Welcome to MFE POC 🎉</h1>
+      <h1>Welcome to MFE App Authentication with Auth0 🎉</h1>
       
       {isAuthenticated && user ? (
         <>
@@ -36,16 +36,30 @@ const Home: React.FC = () => {
               >
                 📋 Benefits MFE
               </Link>
+              <Link
+                to="/claims"
+                style={{
+                  display: 'inline-block',
+                  padding: '1rem 2rem',
+                  background: '#5865F2',
+                  color: 'white',
+                  textDecoration: 'none',
+                  borderRadius: '8px',
+                  fontWeight: 'bold',
+                }}
+              >
+                📄 Claims MFE
+              </Link>
             </div>
           </div>
 
           <div style={{ marginTop: '3rem', padding: '1rem', background: '#f0f0f0', borderRadius: '8px' }}>
             <h3>Architecture Highlights:</h3>
             <ul>
-              <li>✅ Host and Benefits MFE share a single React instance</li>
+              <li>✅ Host, Benefits, and Claims MFEs share a single React instance</li>
               <li>✅ Each MFE authenticates independently with Auth0</li>
               <li>✅ No tokens passed between apps (security best practice)</li>
-              <li>✅ Benefits MFE works standalone AND embedded</li>
+              <li>✅ Each MFE works standalone AND embedded</li>
               <li>✅ Independent build and deployment per MFE</li>
             </ul>
           </div>

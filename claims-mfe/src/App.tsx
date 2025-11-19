@@ -1,0 +1,23 @@
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { ShellLayout } from '../../shared/src/layout/ShellLayout';
+import ClaimsPage from './pages/ClaimsPage';
+import CallbackPage from './pages/CallbackPage';
+
+interface AppProps {
+  showChrome?: boolean;
+  initialPath?: string;
+}
+
+const App: React.FC<AppProps> = ({ showChrome = false }) => {
+  return (
+    <ShellLayout showChrome={showChrome}>
+      <Routes>
+        <Route path="/" element={<ClaimsPage />} />
+        <Route path="/callback" element={<CallbackPage />} />
+      </Routes>
+    </ShellLayout>
+  );
+};
+
+export default App;

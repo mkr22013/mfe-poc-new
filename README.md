@@ -1,17 +1,17 @@
-# Micro Frontend POC - Clean Setup
+# Micro Frontend App Authentication with Auth0 - Clean Setup
 
 This is a working Vite + Module Federation + Auth0 setup with proper React sharing.
 
 ## Architecture
 
-- **Host** (port 6000): Main shell application
-- **Benefits MFE** (port 6001): Remote micro-frontend
+- **Host** (port 3000): Main shell application
+- **Benefits MFE** (port 3001): Remote micro-frontend
 
 ## Auth0 Configuration
 
 Using single Auth0 application with multiple callback URLs:
-- http://localhost:6000/callback (host)
-- http://localhost:6001/callback (benefits standalone)
+- http://localhost:3000/callback (host)
+- http://localhost:3001/callback (benefits standalone)
 
 ## Setup
 
