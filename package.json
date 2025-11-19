@@ -1,0 +1,33 @@
+{
+  "name": "mfe-poc-new",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "host",
+    "benefits-mfe",
+    "shared"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev:host": "npm run dev --prefix host",
+    "dev:benefits": "npm run dev --prefix benefits-mfe",
+    "build:host": "npm run build --prefix host",
+    "build:benefits": "npm run build --prefix benefits-mfe",
+    "preview:host": "npm run preview --prefix host",
+    "preview:benefits": "npm run preview --prefix benefits-mfe"
+  },
+  "dependencies": {
+    "@auth0/auth0-react": "^2.2.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.22.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.2.1",
+    "typescript": "^5.3.3",
+    "vite": "^5.1.0",
+    "@originjs/vite-plugin-federation": "^1.3.5"
+  }
+}
