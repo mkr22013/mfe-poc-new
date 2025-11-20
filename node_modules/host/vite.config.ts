@@ -8,6 +8,7 @@ export default defineConfig({
     federation({
       name: 'host',
       remotes: {
+        shared: 'http://localhost:3003/assets/remoteEntry.js',
         benefitsMfe: 'http://localhost:3001/assets/remoteEntry.js',
         claimsMfe: 'http://localhost:3002/assets/remoteEntry.js',
       },

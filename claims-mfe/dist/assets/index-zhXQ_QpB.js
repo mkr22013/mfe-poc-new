@@ -1,4 +1,4 @@
-import { mount } from './__federation_expose_Mount-OenzazWX.js';
+import { mount } from './__federation_expose_Mount-Dm5TbdkS.js';
 
 const container = document.getElementById("root");
 if (container) {

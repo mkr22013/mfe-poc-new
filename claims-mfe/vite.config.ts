@@ -13,13 +13,13 @@ export default defineConfig({
       },
       shared: {
         'react': {
-          singleton: true,
+          // singleton: true,
           requiredVersion: '18.3.1',
           strictVersion: false,
           eager: true,
         },
         'react-dom': {
-          singleton: true,
+          // singleton: true,
           requiredVersion: '18.3.1',
           strictVersion: false,
           eager: true,

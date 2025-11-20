@@ -3,3 +3,5 @@ export { performLogout, listenForLogout, broadcastLogout, clearAuthStorage, moni
 export { ShellLayout } from './layout/ShellLayout';
 export { Header } from './layout/Header';
 export { Footer } from './layout/Footer';
+export { BrandThemeProvider, useBrand } from './theme/BrandThemeProvider';
+export { useQueryBrand, type Brand } from './theme/useQueryBrand';

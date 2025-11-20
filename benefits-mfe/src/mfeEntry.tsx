@@ -1,6 +1,6 @@
 import { createRoot, Root } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { AuthProvider } from '../../shared/src/auth/AuthProvider';
+import { AuthProvider, BrandThemeProvider } from '../../shared/src/index';
 import App from './App';
 
 /**
@@ -63,16 +63,18 @@ export function mount(
   // Each MFE needs its own Auth0 context to use useAuth0() hooks
   // Auth0 session is shared via cookies, so no duplicate login needed
   const finalContent = (
-    <AuthProvider
-      config={{
-        domain,
-        clientId,
-        audience,
-        redirectUri,
-      }}
-    >
-      {appContent}
-    </AuthProvider>
+    <BrandThemeProvider>
+      <AuthProvider
+        config={{
+          domain,
+          clientId,
+          audience,
+          redirectUri,
+        }}
+      >
+        {appContent}
+      </AuthProvider>
+    </BrandThemeProvider>
   );
 
   try {

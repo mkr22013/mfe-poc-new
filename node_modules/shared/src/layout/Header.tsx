@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link } from 'react-router-dom';
 import { performLogout, listenForLogout } from '../auth/logoutManager';
+import { useBrand } from '../theme/BrandThemeProvider';
 
 interface HeaderProps {
   showNavigation?: boolean;
@@ -9,6 +10,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0();
+  const { theme } = useBrand();
 
   // Listen for logout events from other MFEs or tabs
   useEffect(() => {
@@ -24,11 +26,18 @@ export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
     await performLogout(logout, window.location.origin);
   };
 
+  // Preserve query parameters in navigation links
+  const getLinkWithQuery = (path: string) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.toString();
+    return query ? `${path}?${query}` : path;
+  };
+
   return (
     <header
       style={{
-        background: '#5865F2',
-        color: 'white',
+        background: theme.primaryColor,
+        color: theme.textColor,
         padding: '1rem 2rem',
         display: 'flex',
         justifyContent: 'space-between',
@@ -39,13 +48,13 @@ export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
         <h1 style={{ margin: 0, fontSize: '1.5rem' }}>🏠 MFE App Authentication with Auth0</h1>
         {showNavigation && (
           <nav style={{ display: 'flex', gap: '1rem' }}>
-            <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
+            <Link to={getLinkWithQuery("/")} style={{ color: theme.textColor, textDecoration: 'none' }}>
               Home
             </Link>
-            <Link to="/benefits" style={{ color: 'white', textDecoration: 'none' }}>
+            <Link to={getLinkWithQuery("/benefits")} style={{ color: theme.textColor, textDecoration: 'none' }}>
               Benefits
             </Link>
-            <Link to="/claims" style={{ color: 'white', textDecoration: 'none' }}>
+            <Link to={getLinkWithQuery("/claims")} style={{ color: theme.textColor, textDecoration: 'none' }}>
               Claims
             </Link>
           </nav>
@@ -61,8 +70,8 @@ export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
             <button
               onClick={handleLogout}
               style={{
-                background: 'white',
-                color: '#5865F2',
+                background: theme.secondaryColor,
+                color: theme.textColor,
                 border: 'none',
                 padding: '0.5rem 1rem',
                 borderRadius: '4px',
@@ -76,8 +85,8 @@ export const Header: React.FC<HeaderProps> = ({ showNavigation = false }) => {
           <button
             onClick={() => loginWithRedirect()}
             style={{
-              background: 'white',
-              color: '#5865F2',
+              background: theme.secondaryColor,
+              color: theme.textColor,
               border: 'none',
               padding: '0.5rem 1rem',
               borderRadius: '4px',

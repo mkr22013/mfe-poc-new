@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { Link } from 'react-router-dom';
-import { listenForLogout } from '../../../shared/src/auth/logoutManager';
+import { listenForLogout, useBrand } from '../../../shared/src/index';
 
 const Home: React.FC = () => {
   const { isAuthenticated, isLoading, user, loginWithRedirect } = useAuth0();
+  const { theme } = useBrand();
   const hasSetupListener = useRef(false);
 
   // Listen for logout events from embedded MFEs (same window only)
@@ -25,6 +26,13 @@ const Home: React.FC = () => {
     };
   }, []);
 
+  // Preserve query parameters in navigation links
+  const getLinkWithQuery = (path: string) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.toString();
+    return query ? `${path}?${query}` : path;
+  };
+
   if (isLoading) {
     return <div style={{ padding: '2rem', textAlign: 'center' }}><h2>Loading...</h2></div>;
   }
@@ -43,12 +51,12 @@ const Home: React.FC = () => {
             <h2>Available Micro-Frontends:</h2>
             <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
               <Link
-                to="/benefits"
+                to={getLinkWithQuery("/benefits")}
                 style={{
                   display: 'inline-block',
                   padding: '1rem 2rem',
-                  background: '#5865F2',
-                  color: 'white',
+                  background: theme.primaryColor,
+                  color: theme.textColor,
                   textDecoration: 'none',
                   borderRadius: '8px',
                   fontWeight: 'bold',
@@ -57,12 +65,12 @@ const Home: React.FC = () => {
                 📋 Benefits MFE
               </Link>
               <Link
-                to="/claims"
+                to={getLinkWithQuery("/claims")}
                 style={{
                   display: 'inline-block',
                   padding: '1rem 2rem',
-                  background: '#5865F2',
-                  color: 'white',
+                  background: theme.primaryColor,
+                  color: theme.textColor,
                   textDecoration: 'none',
                   borderRadius: '8px',
                   fontWeight: 'bold',
@@ -94,8 +102,8 @@ const Home: React.FC = () => {
             onClick={() => loginWithRedirect()}
             style={{
               padding: '1rem 2rem',
-              background: '#5865F2',
-              color: 'white',
+              background: theme.primaryColor,
+              color: theme.textColor,
               border: 'none',
               borderRadius: '8px',
               fontSize: '1.1rem',

@@ -96,6 +96,51 @@ const listenForLogout = (callback) => {
   };
 };
 
+const {useMemo} = await importShared('react');
+
+const useQueryBrand = () => {
+  return useMemo(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const lob = urlParams.get("lob");
+    if (lob === "lwac") {
+      return "lwac";
+    }
+    return "pbc";
+  }, []);
+};
+
+const {createContext,useContext} = await importShared('react');
+const themes = {
+  pbc: {
+    primaryColor: "#007bff",
+    // Blue
+    secondaryColor: "#6c757d",
+    backgroundColor: "#ffffff",
+    textColor: "#212529"
+  },
+  lwac: {
+    primaryColor: "#dc3545",
+    // Red
+    secondaryColor: "#6c757d",
+    backgroundColor: "#ffffff",
+    textColor: "#212529"
+  }
+};
+const BrandThemeContext = createContext(void 0);
+const BrandThemeProvider = ({ children, brand }) => {
+  const queryBrand = useQueryBrand();
+  const currentBrand = brand || queryBrand;
+  const theme = themes[currentBrand];
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(BrandThemeContext.Provider, { value: { brand: currentBrand, theme }, children });
+};
+const useBrand = () => {
+  const context = useContext(BrandThemeContext);
+  if (!context) {
+    throw new Error("useBrand must be used within a BrandThemeProvider");
+  }
+  return context;
+};
+
 const {useEffect: useEffect$2} = await importShared('react');
 
 const {useAuth0: useAuth0$2} = await importShared('@auth0/auth0-react');
@@ -103,6 +148,7 @@ const {useAuth0: useAuth0$2} = await importShared('@auth0/auth0-react');
 const {Link} = await importShared('react-router-dom');
 const Header = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0$2();
+  const { theme } = useBrand();
   useEffect$2(() => {
     const cleanup = listenForLogout(() => {
       window.location.href = window.location.origin;
@@ -112,12 +158,17 @@ const Header = ({ showNavigation = false }) => {
   const handleLogout = async () => {
     await performLogout(logout, window.location.origin);
   };
+  const getLinkWithQuery = (path) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.toString();
+    return query ? `${path}?${query}` : path;
+  };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "header",
     {
       style: {
-        background: "#5865F2",
-        color: "white",
+        background: theme.primaryColor,
+        color: theme.textColor,
         padding: "1rem 2rem",
         display: "flex",
         justifyContent: "space-between",
@@ -127,9 +178,9 @@ const Header = ({ showNavigation = false }) => {
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: "2rem", alignItems: "center" }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE App Authentication with Auth0" }),
           showNavigation && /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", style: { color: "white", textDecoration: "none" }, children: "Home" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/benefits", style: { color: "white", textDecoration: "none" }, children: "Benefits" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/claims", style: { color: "white", textDecoration: "none" }, children: "Claims" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/"), style: { color: theme.textColor, textDecoration: "none" }, children: "Home" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/benefits"), style: { color: theme.textColor, textDecoration: "none" }, children: "Benefits" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/claims"), style: { color: theme.textColor, textDecoration: "none" }, children: "Claims" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: "1rem", alignItems: "center" }, children: isLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Loading..." }) : isAuthenticated && user ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -142,8 +193,8 @@ const Header = ({ showNavigation = false }) => {
             {
               onClick: handleLogout,
               style: {
-                background: "white",
-                color: "#5865F2",
+                background: theme.secondaryColor,
+                color: theme.textColor,
                 border: "none",
                 padding: "0.5rem 1rem",
                 borderRadius: "4px",
@@ -157,8 +208,8 @@ const Header = ({ showNavigation = false }) => {
           {
             onClick: () => loginWithRedirect(),
             style: {
-              background: "white",
-              color: "#5865F2",
+              background: theme.secondaryColor,
+              color: theme.textColor,
               border: "none",
               padding: "0.5rem 1rem",
               borderRadius: "4px",
@@ -370,10 +421,10 @@ const CallbackPage = () => {
 
 const {Routes,Route} = await importShared('react-router-dom');
 const App = ({ showChrome = false }) => {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(ShellLayout, { showChrome, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(BrandThemeProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShellLayout, { showChrome, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Routes, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ClaimsPage, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/callback", element: /* @__PURE__ */ jsxRuntimeExports.jsx(CallbackPage, {}) })
-  ] }) });
+  ] }) }) });
 };
 
 const {BrowserRouter} = await importShared('react-router-dom');
@@ -390,7 +441,7 @@ function mount(container, options = {}) {
     container.__mfe_root = root;
   }
   const appContent = /* @__PURE__ */ jsxRuntimeExports.jsx(BrowserRouter, { basename: embedded ? "/claims" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, { showChrome, initialPath }) });
-  const finalContent = /* @__PURE__ */ jsxRuntimeExports.jsx(
+  const finalContent = /* @__PURE__ */ jsxRuntimeExports.jsx(BrandThemeProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(
     AuthProvider,
     {
       config: {
@@ -401,7 +452,7 @@ function mount(container, options = {}) {
       },
       children: appContent
     }
-  );
+  ) });
   try {
     root.render(finalContent);
     console.log("[claims-mfe] Mounted successfully");

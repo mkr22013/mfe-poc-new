@@ -1,6 +1,6 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { ShellLayout } from '../../shared/src/layout/ShellLayout';
+import { ShellLayout, BrandThemeProvider } from '../../shared/src/index';
 import ClaimsPage from './pages/ClaimsPage';
 import CallbackPage from './pages/CallbackPage';
 
@@ -11,12 +11,14 @@ interface AppProps {
 
 const App: React.FC<AppProps> = ({ showChrome = false }) => {
   return (
-    <ShellLayout showChrome={showChrome}>
-      <Routes>
-        <Route path="/" element={<ClaimsPage />} />
-        <Route path="/callback" element={<CallbackPage />} />
-      </Routes>
-    </ShellLayout>
+    <BrandThemeProvider>
+      <ShellLayout showChrome={showChrome}>
+        <Routes>
+          <Route path="/" element={<ClaimsPage />} />
+          <Route path="/callback" element={<CallbackPage />} />
+        </Routes>
+      </ShellLayout>
+    </BrandThemeProvider>
   );
 };
 
