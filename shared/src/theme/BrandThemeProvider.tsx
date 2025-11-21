@@ -15,7 +15,7 @@ const themes: Record<Brand, Theme> = {
     backgroundColor: '#ffffff',
     textColor: '#212529',
   },
-  lwac: {
+  lifewise: {
     primaryColor: '#dc3545', // Red
     secondaryColor: '#6c757d',
     backgroundColor: '#ffffff',
@@ -36,8 +36,10 @@ interface BrandThemeProviderProps {
 }
 
 export const BrandThemeProvider: React.FC<BrandThemeProviderProps> = ({ children, brand }) => {
+  // Always call hooks unconditionally (React rules of hooks)
+  // But only use the result if brand prop is not provided
   const queryBrand = useQueryBrand();
-  const currentBrand = brand || queryBrand;
+  const currentBrand = brand ?? queryBrand;
   const theme = themes[currentBrand];
 
   return (

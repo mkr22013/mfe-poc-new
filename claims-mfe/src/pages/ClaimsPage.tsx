@@ -47,7 +47,12 @@ const ClaimsPage: React.FC = () => {
       <div style={{ padding: '2rem', textAlign: 'center' }}>
         <h2>Please login to view claims</h2>
         <button
-          onClick={() => loginWithRedirect()}
+          onClick={() => {
+            try { sessionStorage.setItem('postLoginReturnTo', window.location.pathname + window.location.search); } catch (e) {}
+            // Ensure the standalone Claims app uses its own redirect URI so the callback
+            // lands back on this origin (avoids mismatched-origin invalid_state errors).
+            loginWithRedirect({ authorizationParams: { redirect_uri: import.meta.env.VITE_AUTH0_REDIRECT_URI } });
+          }}
           style={{
             padding: '1rem 2rem',
             background: '#5865F2',

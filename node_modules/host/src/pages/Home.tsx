@@ -99,7 +99,12 @@ const Home: React.FC = () => {
             Please login to access the micro-frontends.
           </p>
           <button
-            onClick={() => loginWithRedirect()}
+            onClick={() => {
+              try {
+                sessionStorage.setItem('postLoginReturnTo', window.location.pathname + window.location.search);
+              } catch (e) {}
+              loginWithRedirect({ appState: { returnTo: window.location.pathname + window.location.search } });
+            }}
             style={{
               padding: '1rem 2rem',
               background: theme.primaryColor,

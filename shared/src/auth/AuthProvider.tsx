@@ -21,6 +21,17 @@ export const AuthProvider: React.FC<{ config: AuthConfig; children: ReactNode }>
   config,
   children,
 }) => {
+  console.log('='.repeat(80));
+  console.log('[AuthProvider] 🔐 Initializing Auth0Provider');
+  console.log('[AuthProvider] Config received:', {
+    domain: config.domain,
+    clientId: config.clientId,
+    audience: config.audience,
+    redirectUri: config.redirectUri,
+  });
+  console.log('[AuthProvider] Window location:', window.location.href);
+  console.log('='.repeat(80));
+  
   return (
     <Auth0ProviderBase
       domain={config.domain}
@@ -31,6 +42,26 @@ export const AuthProvider: React.FC<{ config: AuthConfig; children: ReactNode }>
       }}
       cacheLocation="localstorage"
       useRefreshTokens={true}
+      // Capture appState returned by Auth0 after redirect and persist it
+      onRedirectCallback={(appState?: any) => {
+        console.log('[AuthProvider] 📥 onRedirectCallback triggered');
+        console.log('[AuthProvider] appState received:', appState);
+        console.log('[AuthProvider] Current URL:', window.location.href);
+        
+        try {
+          const returnTo = appState?.returnTo || '/';
+          console.log('[AuthProvider] Setting postLoginReturnTo:', returnTo);
+          sessionStorage.setItem('postLoginReturnTo', returnTo);
+          
+          // Also preserve lob (brand) if it was passed in appState
+          if (appState?.lob) {
+            console.log('[AuthProvider] Preserving lob from appState:', appState.lob);
+            sessionStorage.setItem('authLob', appState.lob);
+          }
+        } catch (e) {
+          console.error('[AuthProvider] Failed to save to sessionStorage:', e);
+        }
+      }}
     >
       {children}
     </Auth0ProviderBase>
@@ -50,7 +81,9 @@ export const useAuthToken = () => {
     if (isLoading) return null;
     
     if (!isAuthenticated) {
-      await loginWithRedirect();
+      try { sessionStorage.setItem('postLoginReturnTo', window.location.pathname + window.location.search); } catch (e) {}
+      // Pass appState so onRedirectCallback can persist the intended returnTo
+      await loginWithRedirect({ appState: { returnTo: window.location.pathname + window.location.search } });
       return null;
     }
 

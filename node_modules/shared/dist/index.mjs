@@ -1362,6 +1362,16 @@ const AuthProvider = ({
   config,
   children
 }) => {
+  console.log("=".repeat(80));
+  console.log("[AuthProvider] 🔐 Initializing Auth0Provider");
+  console.log("[AuthProvider] Config received:", {
+    domain: config.domain,
+    clientId: config.clientId,
+    audience: config.audience,
+    redirectUri: config.redirectUri
+  });
+  console.log("[AuthProvider] Window location:", window.location.href);
+  console.log("=".repeat(80));
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     Auth0ProviderBase,
     {
@@ -1373,6 +1383,22 @@ const AuthProvider = ({
       },
       cacheLocation: "localstorage",
       useRefreshTokens: true,
+      onRedirectCallback: (appState) => {
+        console.log("[AuthProvider] 📥 onRedirectCallback triggered");
+        console.log("[AuthProvider] appState received:", appState);
+        console.log("[AuthProvider] Current URL:", window.location.href);
+        try {
+          const returnTo = appState?.returnTo || "/";
+          console.log("[AuthProvider] Setting postLoginReturnTo:", returnTo);
+          sessionStorage.setItem("postLoginReturnTo", returnTo);
+          if (appState?.lob) {
+            console.log("[AuthProvider] Preserving lob from appState:", appState.lob);
+            sessionStorage.setItem("authLob", appState.lob);
+          }
+        } catch (e) {
+          console.error("[AuthProvider] Failed to save to sessionStorage:", e);
+        }
+      },
       children
     }
   );
@@ -1382,7 +1408,11 @@ const useAuthToken = () => {
   const getToken = async () => {
     if (isLoading) return null;
     if (!isAuthenticated) {
-      await loginWithRedirect();
+      try {
+        sessionStorage.setItem("postLoginReturnTo", window.location.pathname + window.location.search);
+      } catch (e) {
+      }
+      await loginWithRedirect({ appState: { returnTo: window.location.pathname + window.location.search } });
       return null;
     }
     try {
@@ -1446,17 +1476,41 @@ const monitorAuth0Session = () => {
   };
 };
 
-const {useMemo} = await importShared('react');
+const {useState,useEffect: useEffect$1} = await importShared('react');
+
+const {useLocation: useLocation$1} = await importShared('react-router-dom');
 
 const useQueryBrand = () => {
-  return useMemo(() => {
+  let location;
+  let isInsideRouter = true;
+  try {
+    location = useLocation$1();
+  } catch (e) {
+    isInsideRouter = false;
+    location = void 0;
+    console.log("[useQueryBrand] Not in Router context, using window.location");
+  }
+  const [brand, setBrand] = useState(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const lob = urlParams.get("lob");
-    if (lob === "lwac") {
-      return "lwac";
+    console.log("[useQueryBrand] Initial detection - lob from URL:", lob);
+    return lob === "lifewise" ? "lifewise" : "pbc";
+  });
+  useEffect$1(() => {
+    if (!isInsideRouter || !location) {
+      return;
     }
-    return "pbc";
-  }, []);
+    const urlParams = new URLSearchParams(location.search);
+    const lob = urlParams.get("lob");
+    const detectedBrand = lob === "lifewise" ? "lifewise" : "pbc";
+    console.log("[useQueryBrand] Location changed:", location.pathname + location.search);
+    console.log("[useQueryBrand] Detected brand:", detectedBrand);
+    if (brand !== detectedBrand) {
+      console.log("[useQueryBrand] Brand changed from", brand, "to", detectedBrand);
+      setBrand(detectedBrand);
+    }
+  }, [location, isInsideRouter, brand]);
+  return brand;
 };
 
 const {createContext,useContext} = await importShared('react');
@@ -1468,7 +1522,7 @@ const themes = {
     backgroundColor: "#ffffff",
     textColor: "#212529"
   },
-  lwac: {
+  lifewise: {
     primaryColor: "#dc3545",
     // Red
     secondaryColor: "#6c757d",
@@ -1479,7 +1533,7 @@ const themes = {
 const BrandThemeContext = createContext(void 0);
 const BrandThemeProvider = ({ children, brand }) => {
   const queryBrand = useQueryBrand();
-  const currentBrand = brand || queryBrand;
+  const currentBrand = brand ?? queryBrand;
   const theme = themes[currentBrand];
   return /* @__PURE__ */ jsxRuntimeExports.jsx(BrandThemeContext.Provider, { value: { brand: currentBrand, theme }, children });
 };
@@ -1495,10 +1549,11 @@ const {useEffect} = await importShared('react');
 
 const {useAuth0} = await importShared('@auth0/auth0-react');
 
-const {Link} = await importShared('react-router-dom');
+const {Link,useLocation} = await importShared('react-router-dom');
 const Header = ({ showNavigation = false }) => {
   const { isAuthenticated, isLoading, user, loginWithRedirect, logout } = useAuth0();
-  const { theme } = useBrand();
+  const { theme, brand } = useBrand();
+  const location = useLocation();
   useEffect(() => {
     const cleanup = listenForLogout(() => {
       window.location.href = window.location.origin;
@@ -1508,17 +1563,24 @@ const Header = ({ showNavigation = false }) => {
   const handleLogout = async () => {
     await performLogout(logout, window.location.origin);
   };
-  const getLinkWithQuery = (path) => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const query = urlParams.toString();
-    return query ? `${path}?${query}` : path;
+  const getLinkWithBrand = (path) => {
+    if (brand === "lifewise") {
+      return `${path}?lob=lifewise`;
+    }
+    const params = new URLSearchParams(location.search);
+    const lob = params.get("lob");
+    if (lob) {
+      return `${path}?lob=${lob}`;
+    }
+    return path;
   };
+  const brandName = brand === "lifewise" ? "Lifewise" : "PBC";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "header",
     {
       style: {
         background: theme.primaryColor,
-        color: theme.textColor,
+        color: "white",
         padding: "1rem 2rem",
         display: "flex",
         justifyContent: "space-between",
@@ -1526,11 +1588,15 @@ const Header = ({ showNavigation = false }) => {
       },
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: "2rem", alignItems: "center" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: "🏠 MFE App Authentication with Auth0" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { style: { margin: 0, fontSize: "1.5rem" }, children: [
+            "🏠 ",
+            brandName,
+            " MFE App Authentication with Auth0"
+          ] }),
           showNavigation && /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { style: { display: "flex", gap: "1rem" }, children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/"), style: { color: theme.textColor, textDecoration: "none" }, children: "Home" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/benefits"), style: { color: theme.textColor, textDecoration: "none" }, children: "Benefits" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithQuery("/claims"), style: { color: theme.textColor, textDecoration: "none" }, children: "Claims" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithBrand("/"), style: { color: "white", textDecoration: "none" }, children: "Home" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithBrand("/benefits"), style: { color: "white", textDecoration: "none" }, children: "Benefits" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: getLinkWithBrand("/claims"), style: { color: "white", textDecoration: "none" }, children: "Claims" })
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: "1rem", alignItems: "center" }, children: isLoading ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Loading..." }) : isAuthenticated && user ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -1543,8 +1609,8 @@ const Header = ({ showNavigation = false }) => {
             {
               onClick: handleLogout,
               style: {
-                background: theme.secondaryColor,
-                color: theme.textColor,
+                background: "white",
+                color: theme.primaryColor,
                 border: "none",
                 padding: "0.5rem 1rem",
                 borderRadius: "4px",
@@ -1556,14 +1622,21 @@ const Header = ({ showNavigation = false }) => {
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
-            onClick: () => loginWithRedirect(),
+            onClick: () => {
+              try {
+                sessionStorage.setItem("postLoginReturnTo", window.location.pathname + window.location.search);
+              } catch (e) {
+              }
+              loginWithRedirect({ appState: { returnTo: window.location.pathname + window.location.search } });
+            },
             style: {
-              background: theme.secondaryColor,
-              color: theme.textColor,
-              border: "none",
+              background: "white",
+              color: theme.primaryColor,
+              border: `2px solid ${theme.primaryColor}`,
               padding: "0.5rem 1rem",
               borderRadius: "4px",
-              cursor: "pointer"
+              cursor: "pointer",
+              fontWeight: "bold"
             },
             children: "Login"
           }
@@ -1599,4 +1672,62 @@ const ShellLayout = ({ children, showChrome = true, showNavigation = false }) =>
   ] });
 };
 
-export { AuthProvider, BrandThemeProvider, Footer, Header, ShellLayout, broadcastLogout, clearAuthStorage, listenForLogout, monitorAuth0Session, notifyBackendLogin, performLogout, useAuth0$1 as useAuth0, useAuthToken, useBrand, useQueryBrand };
+const getBrandFromLocation = () => {
+  const params = new URLSearchParams(window.location.search);
+  const lob = params.get("lob");
+  if (lob === "lifewise") {
+    console.log("[Brand] Detected: lifewise");
+    return "lifewise";
+  }
+  console.log("[Brand] Detected: pbc (default)");
+  return "pbc";
+};
+const getBrand = (propBrand) => {
+  if (propBrand && (propBrand === "pbc" || propBrand === "lifewise")) {
+    console.log(`[Brand] Using prop: ${propBrand}`);
+    return propBrand;
+  }
+  return getBrandFromLocation();
+};
+
+const getAuth0ConfigForBrand = (brand) => {
+  if (brand === "lifewise") {
+    const config2 = {
+      domain: "",
+      clientId: "",
+      audience: "",
+      redirectUri: window.location.origin + "/callback"
+    };
+    console.log("[Auth0 Config] Lifewise:", {
+      domain: config2.domain,
+      clientId: config2.clientId,
+      redirectUri: config2.redirectUri
+    });
+    return config2;
+  }
+  const config = {
+    domain: "",
+    clientId: "",
+    audience: "",
+    redirectUri: window.location.origin + "/callback"
+  };
+  console.log("[Auth0 Config] PBC:", {
+    domain: config.domain,
+    clientId: config.clientId,
+    redirectUri: config.redirectUri
+  });
+  return config;
+};
+const validateAuth0Config = (config, brand) => {
+  const missing = [];
+  if (!config.domain) missing.push("domain");
+  if (!config.clientId) missing.push("clientId");
+  if (!config.redirectUri) missing.push("redirectUri");
+  if (missing.length > 0) {
+    console.error(`[Auth0 Config] Missing ${brand.toUpperCase()} configuration:`, missing);
+    return false;
+  }
+  return true;
+};
+
+export { AuthProvider, BrandThemeProvider, Footer, Header, ShellLayout, broadcastLogout, clearAuthStorage, getAuth0ConfigForBrand, getBrand, getBrandFromLocation, listenForLogout, monitorAuth0Session, notifyBackendLogin, performLogout, useAuth0$1 as useAuth0, useAuthToken, useBrand, useQueryBrand, validateAuth0Config };

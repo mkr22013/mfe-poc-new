@@ -1,6 +1,6 @@
 import { createRoot, Root } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { AuthProvider, BrandThemeProvider } from '../../shared/src/index';
+import { AuthProvider, BrandThemeProvider, getBrand, getAuth0ConfigForBrand, validateAuth0Config, type Brand } from '../../shared/src/index';
 import App from './App';
 
 /**
@@ -8,41 +8,74 @@ import App from './App';
  * 
  * This file is exposed via Module Federation and loaded by the HOST.
  * 
+ * BRAND DETECTION:
+ * - Accepts optional 'lob' prop from host: "pbc" | "lifewise"
+ * - Falls back to reading 'lob' query parameter from URL
+ * - Defaults to "pbc" if neither provided
+ * 
+ * SECURITY:
+ * - Host can pass 'lob' (brand identifier) - this is NOT sensitive
+ * - Host NEVER passes tokens
+ * - Benefits MFE authenticates independently with brand-specific Auth0 config
+ * 
  * EMBEDDED MODE (called by host):
- * - mount(container, { showChrome: false, embedded: true })
+ * - mount(container, { showChrome: false, embedded: true, lob: "pbc" })
  * - Uses silent auth (getAccessTokenSilently) to validate Auth0 session
- * - NO separate Auth0Provider needed - shares host's Auth0 session via cookies
+ * - Each brand uses its own Auth0 config
  * 
  * STANDALONE MODE (runs independently):
  * - mount(container, { showChrome: true, embedded: false })
  * - Has its own Auth0Provider with full login redirect
- * - Uses its own callback URL (localhost:6001/callback)
+ * - Reads brand from URL query parameter
+ * - Uses brand-specific callback URL (localhost:3001 for PBC, localhost:6001 for Lifewise)
  * 
  * SECURITY:
  * - Tokens are NEVER passed from host to remote
- * - Each mode authenticates independently with Auth0
- * - Auth0 session is shared via secure HTTP-only cookies
+ * - Each brand authenticates independently with Auth0
+ * - Auth0 session is shared via secure HTTP-only cookies (same domain)
  */
 
 export interface MountOptions {
   initialPath?: string;
   showChrome?: boolean;
   embedded?: boolean;
+  lob?: Brand;
 }
 
 export function mount(
   container: HTMLElement,
   options: MountOptions = {}
 ): () => void {
-  const { initialPath = '/', showChrome = false, embedded = false } = options;
+  const { initialPath = '/', showChrome = false, embedded = false, lob } = options;
 
-  console.log('[benefits-mfe] Mounting with options:', { initialPath, showChrome, embedded });
+  console.log('='.repeat(80));
+  console.log('[benefits-mfe] 🚀 MOUNT CALLED');
+  console.log('[benefits-mfe] Mount options:', { initialPath, showChrome, embedded, lob });
+  console.log('[benefits-mfe] Window location:', window.location.href);
+  console.log('[benefits-mfe] URL search params:', window.location.search);
 
-  // Read Auth0 config from environment variables
-  const domain = import.meta.env.VITE_AUTH0_DOMAIN || '';
-  const clientId = import.meta.env.VITE_AUTH0_CLIENT_ID || '';
-  const audience = import.meta.env.VITE_AUTH0_AUDIENCE || '';
-  const redirectUri = import.meta.env.VITE_AUTH0_REDIRECT_URI || '';
+  // Determine brand: use prop if provided, otherwise detect from URL
+  const brand = getBrand(lob);
+  console.log(`[benefits-mfe] ✅ Resolved brand: ${brand}`);
+
+  // Get brand-specific Auth0 configuration
+  const auth0Config = getAuth0ConfigForBrand(brand);
+  
+  console.log('[benefits-mfe] 🔐 Auth0 Configuration for brand:', brand);
+  console.log('[benefits-mfe] Auth0 Config:', {
+    domain: auth0Config.domain,
+    clientId: auth0Config.clientId,
+    audience: auth0Config.audience,
+    redirectUri: auth0Config.redirectUri,
+  });
+
+  // Validate configuration
+  if (!validateAuth0Config(auth0Config, brand)) {
+    console.error(`[benefits-mfe] ❌ Invalid Auth0 configuration for ${brand}. Check environment variables.`);
+  } else {
+    console.log(`[benefits-mfe] ✅ Auth0 config validated for ${brand}`);
+  }
+  console.log('='.repeat(80));
 
   // Create or reuse React root
   let root: Root = (container as any).__mfe_root;
@@ -62,14 +95,15 @@ export function mount(
   // ALWAYS wrap with Auth0Provider - even in embedded mode
   // Each MFE needs its own Auth0 context to use useAuth0() hooks
   // Auth0 session is shared via cookies, so no duplicate login needed
+  // Brand-specific Auth0 config is used based on 'lob' parameter
   const finalContent = (
-    <BrandThemeProvider>
+    <BrandThemeProvider brand={brand}>
       <AuthProvider
         config={{
-          domain,
-          clientId,
-          audience,
-          redirectUri,
+          domain: auth0Config.domain,
+          clientId: auth0Config.clientId,
+          audience: auth0Config.audience,
+          redirectUri: auth0Config.redirectUri,
         }}
       >
         {appContent}
@@ -79,7 +113,7 @@ export function mount(
 
   try {
     root.render(finalContent);
-    console.log('[benefits-mfe] Mounted successfully');
+    console.log(`[benefits-mfe] Mounted successfully with brand: ${brand}`);
   } catch (err) {
     console.error('[benefits-mfe] Mount failed:', err);
   }
@@ -102,3 +136,4 @@ export function unmount() {
 
 // Default export for Module Federation
 export default { mount, unmount };
+

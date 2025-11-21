@@ -19,7 +19,9 @@ const ClaimsHost: React.FC = () => {
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      loginWithRedirect();
+      try { sessionStorage.setItem('postLoginReturnTo', window.location.pathname + window.location.search); } catch (e) {}
+      // Pass appState so Auth0Provider onRedirect can persist the intended return path
+      loginWithRedirect({ appState: { returnTo: window.location.pathname + window.location.search } });
       return;
     }
     console.log("We Are authenticated, loading claims MFE...");

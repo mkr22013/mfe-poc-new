@@ -5,3 +5,5 @@ export { Header } from './layout/Header';
 export { Footer } from './layout/Footer';
 export { BrandThemeProvider, useBrand } from './theme/BrandThemeProvider';
 export { useQueryBrand, type Brand } from './theme/useQueryBrand';
+export { getBrandFromLocation, getBrand } from './auth/brandUtils';
+export { getAuth0ConfigForBrand, validateAuth0Config, type Auth0Config } from './auth/brandAuthConfig';
