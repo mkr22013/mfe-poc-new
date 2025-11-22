@@ -734,10 +734,11 @@ const Header = ({ showNavigation = false }) => {
             style: {
               background: "white",
               color: theme.primaryColor,
-              border: "none",
+              border: `2px solid ${theme.primaryColor}`,
               padding: "0.5rem 1rem",
               borderRadius: "4px",
-              cursor: "pointer"
+              cursor: "pointer",
+              fontWeight: "bold"
             },
             children: "Login"
           }
